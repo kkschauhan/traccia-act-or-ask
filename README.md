@@ -25,9 +25,17 @@ No API key or account needed: spans print in your terminal. With a Traccia API k
 TRACCIA_API_KEY=... python act_or_ask.py
 ```
 
-With a key, each of the six refunds is sent as its own trace, and the eval run is saved as an experiment in Traccia. Here is the $1,000 refund that the agent sent to a person:
+With a key, each of the six refunds is sent as its own trace, and the eval run is saved as an experiment in Traccia. This is how the $1,000 refund (A600) shows up there: five spans, three tool calls, and a guardrail signal marked triggered (Tool Permission, high confidence, explicit):
 
-![The A600 refund in Traccia: refund_agent, lookup_order, risk_score, the act-or-ask guardrail span and request_approval, with the guardrail signal shown as triggered](docs/trace.jpg)
+```mermaid
+flowchart LR
+    A["refund_agent<br/>(agent)"] --> B["lookup_order<br/>(tool)"]
+    B --> C["risk_score<br/>(tool)"]
+    C --> D{"guardrail.refund_act_or_ask<br/>tool_permission"}
+    D -- act --> E["issue_refund<br/>(tool)"]
+    D -- ask --> F["request_approval<br/>(tool)"]
+    D -- block --> G["stop"]
+```
 
 ## What it shows
 
