@@ -111,12 +111,16 @@ CASES = [
 ]
 
 if __name__ == "__main__":
+    with_account = bool(os.getenv("TRACCIA_API_KEY"))
+    if with_account:
+        for order_id, _ in CASES:  # one trace per refund under Traces
+            refund_agent(order_id)
     result = evaluate(
         "act-or-ask-refunds",
         data=[{"input": {"order_id": o}, "expected": e} for o, e in CASES],
         task=lambda input: refund_agent(input["order_id"]),
         scorers=[decision_matches],
-        persist=False,
+        persist=with_account,  # with an account, saved as an experiment in Traccia
         progress=False,
     )
     force_flush()
